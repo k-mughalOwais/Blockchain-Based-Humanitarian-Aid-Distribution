@@ -53,7 +53,12 @@ jobs:
         env:
           VITE_CHAIN_ID: "560048"
           BASE_PATH: /${{ github.event.repository.name }}/testnet/
+      # A separate name for each attempt, so "Re-run" never finds two copies of the site.
       - uses: actions/upload-pages-artifact@v5
-        with: { path: web/dist }
+        with:
+          path: web/dist
+          name: github-pages-${{ github.run_attempt }}
       - uses: actions/deploy-pages@v5
         id: pages
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
