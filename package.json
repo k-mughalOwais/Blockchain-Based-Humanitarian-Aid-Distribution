@@ -1,0 +1,19 @@
+{
+  "name": "reliefchain",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Blockchain-based humanitarian aid distribution",
+  "workspaces": ["contracts", "web"],
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "node": "npm run node -w contracts",
+    "deploy:local": "npm run deploy:local -w contracts",
+    "deploy:hoodi": "npm run deploy:hoodi -w contracts",
+    "test": "npm test -w contracts",
+    "web": "npm run dev -w web",
+    "build": "npm run build -w web",
+    "build:demo": "npm run build:demo -w web",
+    "demo": "npm run demo -w web"
+  }
+}

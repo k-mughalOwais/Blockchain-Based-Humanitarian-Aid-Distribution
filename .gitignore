@@ -1,0 +1,10 @@
+node_modules/
+artifacts/
+cache/
+contracts/types/
+dist/
+.env
+.env.*
+!.env.example
+!web/.env.demo
+*.log
