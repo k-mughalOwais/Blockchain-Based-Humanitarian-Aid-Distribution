@@ -1,6 +1,6 @@
 import "@fontsource-variable/archivo/wdth.css";
 import "./styles.css";
-import { CircleAlert, CircleCheck, LoaderCircle, LogOut, Menu, Wallet as WalletIcon } from "lucide-react";
+import { CircleAlert, CircleCheck, Copy, LoaderCircle, LogOut, Menu, Wallet as WalletIcon } from "lucide-react";
 import { StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
@@ -19,11 +19,22 @@ const ROLE_NAMES: Record<Role, string> = {
   admin: "Administrator", ngo: "NGO", vendor: "Vendor", beneficiary: "Beneficiary", applicant: "Applicant", donor: "Donor",
 };
 
+/** Browser tab titles, so several open tabs (one per role) are easy to tell apart. */
+const PAGE_TITLES: [RegExp, string][] = [
+  [/^\/campaigns\/\d+/, "Campaign"], [/^\/campaigns/, "Campaigns"], [/^\/ledger/, "Public ledger"],
+  [/^\/join/, "Join"], [/^\/workspace/, "My workspace"],
+];
+
 function Header() {
-  const { account, role, balance, nameOf, setConnectOpen, disconnect, act } = useApp();
+  const { account, role, balance, nameOf, setConnectOpen, disconnect, act, notify } = useApp();
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   useEffect(() => { setOpen(false); window.scrollTo(0, 0); }, [pathname]);
+  const who = account ? nameOf(account.address) : "";
+  useEffect(() => {
+    const page = PAGE_TITLES.find(([pattern]) => pattern.test(pathname))?.[1];
+    document.title = [page, who, "ReliefChain"].filter(Boolean).join(" · ");
+  }, [pathname, who]);
   return (
     <header className="site-header">
       <div className="wrap">
@@ -40,6 +51,7 @@ function Header() {
             <summary><span className="who"><b>{nameOf(account.address)}</b><small>{role ? ROLE_NAMES[role] : "Loading"} · {pkr(balance)}</small></span></summary>
             <div className="menu">
               <code>{account.address}</code>
+              <button onClick={() => navigator.clipboard.writeText(account.address).then(() => notify("good", "Wallet address copied"), () => notify("bad", "Could not copy the address."))}><Copy size={17} />Copy wallet address</button>
               {HAS_FAUCET && account.via !== "card" && (
                 <button onClick={() => act("Adding test rupees", (c) => c.token.faucet(100_000_000_000n))}><WalletIcon size={17} />Get PKR 100,000 test money</button>
               )}
@@ -88,14 +100,14 @@ function ConnectDialog() {
 }
 
 function Toasts() {
-  const { toasts } = useApp();
+  const { toasts, dismiss } = useApp();
   const ref = useRef<HTMLDivElement>(null);
   // Re-open the popover on each change so messages sit above any open dialog.
   useEffect(() => { ref.current!.hidePopover(); if (toasts.length) ref.current!.showPopover(); }, [toasts]);
   const icons = { busy: LoaderCircle, good: CircleCheck, bad: CircleAlert };
   return (
     <div ref={ref} popover="manual" className="toasts" role="status" aria-live="polite">
-      {toasts.map((t) => { const Icon = icons[t.tone]; return <div key={t.id} className={`toast ${t.tone}`}><Icon size={20} aria-hidden />{t.text}</div>; })}
+      {toasts.map((t) => { const Icon = icons[t.tone]; return <div key={t.id} className={`toast ${t.tone}`} onClick={() => t.tone !== "busy" && dismiss(t.id)} title={t.tone === "busy" ? undefined : "Click to dismiss"}><Icon size={20} aria-hidden />{t.text}</div>; })}
     </div>
   );
 }

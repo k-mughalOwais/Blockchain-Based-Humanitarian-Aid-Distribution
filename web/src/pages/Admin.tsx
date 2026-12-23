@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { CampaignStatus, OrgKind, OrgStatus, isExpired, remaining, sum, type Organisation } from "../chain/model";
+import { CampaignStatus, OrgKind, OrgStatus, isExpired, remaining, same, sum, type Organisation } from "../chain/model";
 import { useApp } from "../state";
 import { Address, Badge, CampaignBadge, Categories, Empty, OrgBadge, Party, Stat, Tabs, date, pkr } from "../ui";
 import { Donor } from "./Donor";
@@ -102,7 +102,7 @@ function Households() {
       <tbody>{data!.beneficiaries.map((b) => (
         <tr key={b.account}>
           <td><Party address={b.account} /></td><td>{nameOf(b.registeredBy)}</td><td style={{ whiteSpace: "nowrap" }}>{date(b.registeredAt)}</td>
-          <td className="num">{pkr(sum(data!.vouchers.filter((v) => v.beneficiary === b.account).map((v) => v.amount)))}</td>
+          <td className="num">{pkr(sum(data!.vouchers.filter((v) => same(v.beneficiary, b.account)).map((v) => v.amount)))}</td>
           <td><Badge tone={b.active ? "good" : "bad"}>{b.active ? "Active" : "Suspended"}</Badge></td>
           <td><div className="actions"><button className={`btn sm ${b.active ? "danger" : ""}`} disabled={busy}
             onClick={() => act(b.active ? "Suspending household" : "Reinstating household", (c) => c.relief.setBeneficiaryActive(b.account, !b.active))}>{b.active ? "Suspend" : "Reinstate"}</button></div></td>
@@ -142,7 +142,7 @@ export function Admin() {
   const { data, account } = useApp();
   const waiting = data!.organisations.filter((o) => o.status === OrgStatus.Pending).length + data!.campaigns.filter((c) => c.status === CampaignStatus.Pending).length;
   const held = sum(data!.campaigns.map((c) => c.raised - c.spent - c.refunded));
-  const donated = data!.events.some((e) => e.name === "Donated" && e.args.donor === account!.address);
+  const donated = data!.events.some((e) => e.name === "Donated" && same(e.args.donor, account!.address));
   return (
     <>
       <dl className="stats panel" style={{ marginBottom: 26 }}>

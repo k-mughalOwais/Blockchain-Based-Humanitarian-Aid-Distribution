@@ -42,7 +42,7 @@ export function Donor() {
   for (const e of mine) given.set(e.campaignId!, (given.get(e.campaignId!) ?? 0n) + e.args.amount);
   const campaigns = [...given.keys()].map((id) => data!.campaigns[id]);
   // Money is pooled, so a donor's delivered share is their fraction of what the campaign has spent.
-  const delivered = sum(campaigns.map((c) => (given.get(c.id)! * c.spent) / c.raised));
+  const delivered = sum(campaigns.map((c) => (c.raised > 0n ? (given.get(c.id)! * c.spent) / c.raised : 0n)));
   const refunded = sum(data!.events.filter((e) => e.name === "Refunded" && same(e.args.donor, account!.address)).map((e) => e.args.amount));
   return (
     <div className="stack">

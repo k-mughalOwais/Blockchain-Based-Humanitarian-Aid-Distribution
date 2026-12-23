@@ -50,22 +50,25 @@ function Scanner({ onCode, onClose }: { onCode: (text: string) => void; onClose:
 }
 
 export function Vendor() {
-  const { data, account, org, act, busy, balance, notify } = useApp();
+  const { data, account, org, act, busy, balance } = useApp();
   const [text, setText] = useState("");
   const [code, setCode] = useState<PaymentCode | null>(null);
+  const [unreadable, setUnreadable] = useState("");
   const [scanning, setScanning] = useState(false);
   const sales = data!.events.filter((e) => e.name === "VoucherRedeemed" && same(e.args.vendor, account!.address));
 
+  // Shown under the box rather than as a pop-up, so typing a code by hand does not raise an error per key.
   const check = (value: string) => {
     setText(value);
     setCode(null);
+    setUnreadable("");
     if (!value.trim()) return;
-    try { setCode(parsePaymentCode(value)); } catch (e) { notify("bad", (e as Error).message); }
+    try { setCode(parsePaymentCode(value)); } catch (e) { setUnreadable((e as Error).message); }
   };
 
   const voucher = code && data!.vouchers[code.voucherId];
   // Tell the shopkeeper what is wrong before they hand over goods. The contract checks it all again.
-  let problem = "";
+  let problem = unreadable;
   if (code) {
     if (!voucher) problem = "This voucher does not exist.";
     else if (!same(code.vendor, account!.address)) problem = "This code was made for a different shop.";
@@ -79,7 +82,10 @@ export function Vendor() {
         <section className="panel">
           <h2>Take a payment</h2>
           <div className="form">
-            <div className="actions"><button className="btn primary" onClick={() => setScanning(true)}><ScanLine size={19} />Scan code</button></div>
+            <div className="actions">
+              <button className="btn primary" onClick={() => setScanning(true)}><ScanLine size={19} />Scan code</button>
+              {text && <button className="btn" onClick={() => check("")}>Clear</button>}
+            </div>
             <Field label="Or paste the customer's code"><textarea value={text} onChange={(e) => check(e.target.value)} spellCheck={false} placeholder="RC1…" /></Field>
             {code && voucher && (
               <div className="key-box" style={{ background: "var(--blue-wash)" }}>

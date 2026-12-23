@@ -95,7 +95,7 @@ function Households() {
           <thead><tr><th>Household</th><th>Registered</th><th className="num">Vouchers given</th><th>Status</th></tr></thead>
           <tbody>{mine.map((b) => (
             <tr key={b.account}><td><Party address={b.account} /></td><td style={{ whiteSpace: "nowrap" }}>{date(b.registeredAt)}</td>
-              <td className="num">{pkr(sum(data!.vouchers.filter((v) => v.beneficiary === b.account).map((v) => v.amount)))}</td>
+              <td className="num">{pkr(sum(data!.vouchers.filter((v) => same(v.beneficiary, b.account)).map((v) => v.amount)))}</td>
               <td><Badge tone={b.active ? "good" : "bad"}>{b.active ? "Active" : "Suspended"}</Badge></td></tr>
           ))}</tbody>
         </table></div> : <p className="muted">None yet. Register the first household with the form.</p>}

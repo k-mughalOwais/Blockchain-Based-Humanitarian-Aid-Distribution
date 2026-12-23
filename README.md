@@ -15,6 +15,10 @@ Open http://localhost:5173. This starts a local blockchain, deploys the contract
 
 No wallet extension is needed: choose **Sign in** and pick a demo account.
 
+## Demo video
+
+`ReliefChain-Demo.mp4` in this folder is a captioned walkthrough recorded from the running site (`npm run dev`), covering every role: donor, NGO, administrator, household, shop, aid card sign-in, refunds, evidence checks and the public ledger.
+
 ## Five-minute demo
 
 1. **Donor 1**: open a campaign and donate PKR 25,000.

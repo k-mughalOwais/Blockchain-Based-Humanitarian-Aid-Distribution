@@ -80,7 +80,7 @@ function exportCsv(events: LedgerEvent[], titleOf: (id: number) => string) {
   });
   const csv = [["Time (UTC)", "Event", "Wallet", "Campaign", "Amount (PKR)", "Block", "Transaction"], ...rows].map((r) => r.map(cell).join(",")).join("\r\n");
   const url = URL.createObjectURL(new Blob(["\ufeff", csv], { type: "text/csv" }));
-  const link = Object.assign(document.createElement("a"), { href: url, download: "reliefchain-ledger.csv" });
+  const link = Object.assign(document.createElement("a"), { href: url, download: `reliefchain-ledger-${new Date().toISOString().slice(0, 10)}.csv` });
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

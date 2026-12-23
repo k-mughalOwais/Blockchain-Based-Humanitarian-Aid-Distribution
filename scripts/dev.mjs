@@ -11,6 +11,14 @@ const VITE = path("node_modules/vite/bin/vite.js");
 const RPC = "http://127.0.0.1:8545";
 const START_LIMIT = 4 * 60_000;
 
+// Hardhat and Vite need a recent Node.js. Say so plainly instead of failing with a cryptic error.
+const [major, minor] = process.versions.node.split(".").map(Number);
+if (major < 22 || (major === 22 && minor < 13)) {
+  console.error(`ReliefChain needs Node.js 22.13 or newer, but this is ${process.version}.`);
+  console.error("Install the current LTS from https://nodejs.org (on Windows: winget install OpenJS.NodeJS.LTS), then open a new terminal.");
+  process.exit(1);
+}
+
 const children = new Set();
 const run = (script, args, cwd, stdio = "inherit") => {
   const child = spawn(process.execPath, [script, ...args], { cwd: path(cwd), stdio });
@@ -60,4 +68,5 @@ while (!(await rpcUp())) {
 
 const deployed = await finished(run(HARDHAT, ["run", "scripts/deploy.ts", "--network", "localhost"], "contracts"));
 if (deployed !== 0) stop(1);
+console.log("\nReliefChain is ready. Open http://localhost:5173 and choose Sign in to pick a demo account.\n");
 run(VITE, [], "web").on("exit", (code) => stop(code || 0));

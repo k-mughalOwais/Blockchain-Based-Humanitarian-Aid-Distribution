@@ -26,6 +26,7 @@ interface AppState {
   connectCard(key: string): void;
   disconnect(): void;
   notify(tone: Toast["tone"], text: string): void;
+  dismiss(id: number): void;
   /** Runs a transaction, reports progress, refreshes data. Resolves to true on success. */
   act(label: string, run: (c: Contracts) => Promise<any>): Promise<boolean>;
   nameOf(address: string): string;
@@ -96,7 +97,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => { current = false; };
   }, [address, data]);
 
-  const dismiss = (id: number) => setToasts((t) => t.filter((x) => x.id !== id));
+  const dismiss = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), []);
   const show = useCallback((tone: Toast["tone"], text: string) => {
     const id = nextToast.current++;
     setToasts((t) => [...t.slice(-2), { id, tone, text }]);
@@ -191,7 +192,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [data, labels, address]);
 
   const value: AppState = {
-    data, offline, account, role, org, person, balance, busy, toasts, connectOpen, setConnectOpen, connectBrowser, notify, act, nameOf,
+    data, offline, account, role, org, person, balance, busy, toasts, connectOpen, setConnectOpen, connectBrowser, notify, dismiss, act, nameOf,
     connectDemo(index) {
       setAccount(demoAccount(index));
       sessionStorage.setItem(SESSION, `demo:${index}`); // per tab, so each tab can be someone else

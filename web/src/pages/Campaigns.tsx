@@ -57,6 +57,7 @@ export function Campaigns() {
           <option value="">Open and closed</option><option value="open">Open</option><option value="closed">Closed</option>
         </select>
       </div>
+      {!!shown.length && <p className="muted small" role="status" style={{ marginBottom: 14 }}>{plural(shown.length, "campaign")} shown</p>}
       {shown.length
         ? <div className="cards">{shown.map((c) => <CampaignCard key={c.id} campaign={c} />)}</div>
         : <Empty title="No campaigns match">Try a different search or type of aid.</Empty>}

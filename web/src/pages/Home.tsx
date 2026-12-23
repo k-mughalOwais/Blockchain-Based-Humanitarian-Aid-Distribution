@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { CategoryChart, FlowChart, FundsBar } from "../charts";
-import { CampaignStatus, OrgKind, OrgStatus, isPublic, sum, type Snapshot } from "../chain/model";
+import { CampaignStatus, OrgKind, OrgStatus, isPublic, nowSeconds, sum, type Snapshot } from "../chain/model";
 import { CampaignCard } from "./Campaigns";
 import { useApp } from "../state";
 import { Coupon, Empty, Stat, plural, pkr } from "../ui";
@@ -28,7 +28,8 @@ function Trace({ data }: { data: Snapshot }) {
 export function Home() {
   const { data } = useApp();
   const campaigns = data!.campaigns.filter(isPublic);
-  const open = campaigns.filter((c) => c.status === CampaignStatus.Active);
+  // Only campaigns that can still take a donation, the ones closing soonest first.
+  const open = campaigns.filter((c) => c.status === CampaignStatus.Active && c.deadline > nowSeconds()).sort((a, b) => a.deadline - b.deadline);
   const verified = data!.organisations.filter((o) => o.status === OrgStatus.Approved);
   const households = new Set(data!.vouchers.map((v) => v.beneficiary)).size;
   return (

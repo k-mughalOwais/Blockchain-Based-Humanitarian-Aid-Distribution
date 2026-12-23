@@ -294,6 +294,7 @@ video { width: 100%; border-radius: 8px; background: #000; }
 .toast svg { flex: none; margin-top: 2px; }
 .toast.good svg { color: #63d8ac; }
 .toast.bad { background: var(--bad); }
+.toast.good, .toast.bad { cursor: pointer; }
 .toast.busy svg { animation: spin 1s linear infinite; color: var(--amber); }
 @keyframes spin { to { transform: rotate(1turn); } }
 

@@ -16,13 +16,31 @@ function PaymentCode({ voucher: v, onClose }: { voucher: Voucher; onClose: () =>
   const shops = data!.organisations.filter((o) => o.kind === OrgKind.Vendor && o.status === OrgStatus.Approved && hasCategory(o.categories, v.category));
   // The page refreshes with each block, so the voucher balance shows when the shop has been paid.
   const paid = code && v.redeemed > code.startedWith;
+  const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
+  const left = code ? code.expires - now : 0;
+  const expired = !!code && !paid && left <= 0;
+
+  // Tick once a second while a code is on screen, so the household sees how long it stays valid.
+  useEffect(() => {
+    if (!code || paid) return;
+    const timer = setInterval(() => setNow(Math.floor(Date.now() / 1000)), 1000);
+    return () => clearInterval(timer);
+  }, [code, paid]);
 
   useEffect(() => {
-    if (code && !paid) QRCode.toCanvas(canvas.current!, code.text, { width: 600, margin: 2, errorCorrectionLevel: "L", color: { dark: "#0f2236" } });
-  }, [code, paid]);
+    if (code && !paid && !expired) QRCode.toCanvas(canvas.current!, code.text, { width: 600, margin: 2, errorCorrectionLevel: "L", color: { dark: "#0f2236" } });
+  }, [code, paid, expired]);
 
   if (code && paid) {
     return <Modal title="Payment complete" onClose={onClose}><p>{nameOf(code.vendor)} was paid {pkr(code.amount)}. You have {pkr(remaining(v))} left on this voucher.</p><button className="btn primary" onClick={onClose}>Done</button></Modal>;
+  }
+  if (code && expired) {
+    return (
+      <Modal title="Code expired" onClose={onClose}>
+        <p>This payment code is no longer valid, so nobody can use it. Make a new one when you are at the shop.</p>
+        <button className="btn primary" onClick={() => setCode(null)}>Make a new code</button>
+      </Modal>
+    );
   }
   if (code) {
     return (
@@ -32,6 +50,7 @@ function PaymentCode({ voucher: v, onClose }: { voucher: Voucher; onClose: () =>
           <span>to {nameOf(code.vendor)}</span>
           <canvas ref={canvas} role="img" aria-label="Payment code to scan" />
           <button className="btn" onClick={() => navigator.clipboard.writeText(code.text).then(() => notify("good", "Payment code copied"), () => notify("bad", "Could not copy the code."))}><Copy size={18} />Copy code</button>
+          <p className="small" role="timer" aria-live="off"><b>Valid for {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</b></p>
           <p className="muted small">Works once, only at this shop, until {dateTime(code.expires)}. Check that you have your goods before you show it.</p>
         </div>
       </Modal>
