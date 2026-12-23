@@ -53,6 +53,8 @@ jobs:
         env:
           VITE_CHAIN_ID: "560048"
           BASE_PATH: /${{ github.event.repository.name }}/testnet/
+      - name: Add the demo video
+        run: cp ReliefChain-Demo.mp4 web/dist/
       # A separate name for each attempt, so "Re-run" never finds two copies of the site.
       - uses: actions/upload-pages-artifact@v5
         with:
